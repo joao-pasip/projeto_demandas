@@ -1,0 +1,57 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum DemandCategory {
+  AGUA
+  ILUMINACAO
+  BURACOS_VIAS
+  SAUDE
+  OUTROS
+}
+
+enum DemandStatus {
+  NAO_SOLUCIONADO
+  SOLUCIONADO
+}
+
+model User {
+  id           String    @id @default(uuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  createdAt    DateTime  @default(now())
+  demands      Demand[]
+  comments     Comment[]
+}
+
+model Demand {
+  id          String         @id @default(uuid())
+  title       String
+  description String
+  category    DemandCategory
+  location    String?
+  status      DemandStatus   @default(NAO_SOLUCIONADO)
+  createdAt   DateTime       @default(now())
+  
+  userId      String
+  user        User           @relation(fields: [userId], references: [id])
+  comments    Comment[]
+}
+
+model Comment {
+  id        String   @id @default(uuid())
+  content   String
+  createdAt DateTime @default(now())
+  
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  
+  demandId  String
+  demand    Demand   @relation(fields: [demandId], references: [id])
+}
